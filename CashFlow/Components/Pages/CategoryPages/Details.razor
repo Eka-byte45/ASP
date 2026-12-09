@@ -1,0 +1,54 @@
+@page "/categories/details"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Category</h2>
+    <hr />
+    @if (category is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">user_id</dt>
+            <dd class="col-sm-10">@category.user_id</dd>
+            <dt class="col-sm-2">name_category</dt>
+            <dd class="col-sm-10">@category.name_category</dd>
+            <dt class="col-sm-2">type</dt>
+            <dd class="col-sm-10">@category.type</dd>
+            <dt class="col-sm-2">User</dt>
+            <dd class="col-sm-10">@category.User</dd>
+            <dt class="col-sm-2">Transactions</dt>
+            <dd class="col-sm-10">@category.Transactions</dd>
+        </dl>
+        <div>
+            <a href="@($"/categories/edit?category_id={category.category_id}")">Edit</a> |
+            <a href="@($"/categories")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Category? category;
+
+    [SupplyParameterFromQuery]
+    private int category_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        category = await context.Categories.FirstOrDefaultAsync(m => m.category_id == category_id);
+
+        if (category is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

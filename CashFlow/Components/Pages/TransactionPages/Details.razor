@@ -1,0 +1,66 @@
+@page "/transactions/details"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Transaction</h2>
+    <hr />
+    @if (transaction is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">user_id</dt>
+            <dd class="col-sm-10">@transaction.user_id</dd>
+            <dt class="col-sm-2">account_id</dt>
+            <dd class="col-sm-10">@transaction.account_id</dd>
+            <dt class="col-sm-2">category_id</dt>
+            <dd class="col-sm-10">@transaction.category_id</dd>
+            <dt class="col-sm-2">type</dt>
+            <dd class="col-sm-10">@transaction.type</dd>
+            <dt class="col-sm-2">amount</dt>
+            <dd class="col-sm-10">@transaction.amount</dd>
+            <dt class="col-sm-2">occurred_at</dt>
+            <dd class="col-sm-10">@transaction.occurred_at</dd>
+            <dt class="col-sm-2">comment</dt>
+            <dd class="col-sm-10">@transaction.comment</dd>
+            <dt class="col-sm-2">created_at</dt>
+            <dd class="col-sm-10">@transaction.created_at</dd>
+            <dt class="col-sm-2">User</dt>
+            <dd class="col-sm-10">@transaction.User</dd>
+            <dt class="col-sm-2">Account</dt>
+            <dd class="col-sm-10">@transaction.Account</dd>
+            <dt class="col-sm-2">Category</dt>
+            <dd class="col-sm-10">@transaction.Category</dd>
+        </dl>
+        <div>
+            <a href="@($"/transactions/edit?transaction_id={transaction.transaction_id}")">Edit</a> |
+            <a href="@($"/transactions")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Transaction? transaction;
+
+    [SupplyParameterFromQuery]
+    private int transaction_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        transaction = await context.Transactions.FirstOrDefaultAsync(m => m.transaction_id == transaction_id);
+
+        if (transaction is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

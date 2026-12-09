@@ -1,0 +1,54 @@
+@page "/accounts/details"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Account</h2>
+    <hr />
+    @if (account is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">user_id</dt>
+            <dd class="col-sm-10">@account.user_id</dd>
+            <dt class="col-sm-2">name_account</dt>
+            <dd class="col-sm-10">@account.name_account</dd>
+            <dt class="col-sm-2">start_balance</dt>
+            <dd class="col-sm-10">@account.start_balance</dd>
+            <dt class="col-sm-2">created_at</dt>
+            <dd class="col-sm-10">@account.created_at</dd>
+            <dt class="col-sm-2">User</dt>
+            <dd class="col-sm-10">@account.User</dd>
+        </dl>
+        <div>
+            <a href="@($"/accounts/edit?account_id={account.account_id}")">Edit</a> |
+            <a href="@($"/accounts")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Account? account;
+
+    [SupplyParameterFromQuery]
+    private int account_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        account = await context.Accounts.FirstOrDefaultAsync(m => m.account_id == account_id);
+
+        if (account is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

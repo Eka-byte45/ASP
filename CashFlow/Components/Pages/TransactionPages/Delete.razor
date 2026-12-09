@@ -1,0 +1,95 @@
+@page "/transactions/delete"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Delete</PageTitle>
+
+<h1>Delete</h1>
+
+<p>Are you sure you want to delete this?</p>
+<div>
+    <h2>Transaction</h2>
+    <hr />
+    @if (transaction is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">user_id</dt>
+            <dd class="col-sm-10">@transaction.user_id</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">account_id</dt>
+            <dd class="col-sm-10">@transaction.account_id</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">category_id</dt>
+            <dd class="col-sm-10">@transaction.category_id</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">type</dt>
+            <dd class="col-sm-10">@transaction.type</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">amount</dt>
+            <dd class="col-sm-10">@transaction.amount</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">occurred_at</dt>
+            <dd class="col-sm-10">@transaction.occurred_at</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">comment</dt>
+            <dd class="col-sm-10">@transaction.comment</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">created_at</dt>
+            <dd class="col-sm-10">@transaction.created_at</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">User</dt>
+            <dd class="col-sm-10">@transaction.User</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Account</dt>
+            <dd class="col-sm-10">@transaction.Account</dd>
+        </dl>
+        <dl class="row">
+            <dt class="col-sm-2">Category</dt>
+            <dd class="col-sm-10">@transaction.Category</dd>
+        </dl>
+        <EditForm method="post" Model="transaction" OnValidSubmit="DeleteTransaction" FormName="delete" Enhance>
+            <button type="submit" class="btn btn-danger" disabled="@(transaction is null)">Delete</button> |
+            <a href="/transactions">Back to List</a>
+        </EditForm>
+    }
+</div>
+
+@code {
+    private Transaction? transaction;
+
+    [SupplyParameterFromQuery]
+    private int transaction_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        transaction = await context.Transactions.FirstOrDefaultAsync(m => m.transaction_id == transaction_id);
+
+        if (transaction is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+
+    private async Task DeleteTransaction()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Transactions.Remove(transaction!);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/transactions");
+    }
+}

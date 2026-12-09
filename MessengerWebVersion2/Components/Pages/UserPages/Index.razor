@@ -1,0 +1,42 @@
+@page "/users"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="users/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Users">
+    <PropertyColumn Property="user => user.first_name" />
+    <PropertyColumn Property="user => user.last_name" />
+    <PropertyColumn Property="user => user.phone" />
+    <PropertyColumn Property="user => user.email" />
+    <PropertyColumn Property="user => user.password" />
+    <PropertyColumn Property="user => user.image" />
+    <PropertyColumn Property="user => user.created_at" />
+
+    <TemplateColumn Context="user">
+        <a href="@($"users/edit?user_id={user.user_id}")">Edit</a> |
+        <a href="@($"users/details?user_id={user.user_id}")">Details</a> |
+        <a href="@($"users/delete?user_id={user.user_id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private MessengerWebVersion2Context context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

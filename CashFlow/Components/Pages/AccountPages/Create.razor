@@ -1,0 +1,67 @@
+@page "/accounts/create"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Account</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Account" OnValidSubmit="AddAccount" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <label for="user_id" class="form-label">user_id:</label> 
+                <InputNumber id="user_id" @bind-Value="Account.user_id" class="form-control" /> 
+                <ValidationMessage For="() => Account.user_id" class="text-danger" /> 
+            </div>        
+            <div class="mb-3"
+                <span class="text-danger">*</span>
+                <label for="name_account" class="form-label">name_account:</label> 
+                <InputText id="name_account" @bind-Value="Account.name_account" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Account.name_account" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="start_balance" class="form-label">start_balance:</label> 
+                <InputNumber id="start_balance" @bind-Value="Account.start_balance" class="form-control" /> 
+                <ValidationMessage For="() => Account.start_balance" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="created_at" class="form-label">created_at:</label> 
+                <InputDate id="created_at" @bind-Value="Account.created_at" class="form-control" /> 
+                <ValidationMessage For="() => Account.created_at" class="text-danger" /> 
+            </div>        
+            @* <div class="mb-3">
+                <label for="user" class="form-label">User:</label> 
+                <InputText id="user" @bind-Value="Account.User" class="form-control" /> 
+                <ValidationMessage For="() => Account.User" class="text-danger" /> 
+            </div>         *@
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/accounts">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Account Account { get; set; } = default!;
+
+    protected override void OnInitialized() => Account ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddAccount()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Accounts.Add(Account);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/accounts");
+    }
+}

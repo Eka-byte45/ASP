@@ -1,0 +1,93 @@
+﻿@page "/main"
+@using Microsoft.EntityFrameworkCore
+@rendermode InteractiveServer
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+
+<EntryForm Standalone="false" OnSaved="ReloadTransactions" />
+
+<div class="period-filter">
+	<label>
+		С <input type="date" @bind="dateFrom"/>
+	</label>
+	<label>
+		По <input type="date" @bind="dateTo"/>
+	</label>
+	<button @onclick="ReloadTransactions">Показать</button>
+</div>
+@* <input type="date" @bind="selectedDate" />
+ *@
+<table>
+	<thead>
+		<tr>
+			<th>Дата</th>
+			<th>Категория</th>
+			<th>Тип</th>
+			<th>Сумма</th>
+			<th>Комментарий</th>
+		</tr>
+	</thead>
+
+	<tbody>
+		@if(transactionsForPeriod.Count == 0)
+		{
+			<tr><td cosplan="4" class="empty">Записей нет</td></tr>
+		}
+		@foreach(var t in transactionsForPeriod)
+		{
+			<tr>
+				<td>@t.occurred_at.ToString("dd.MM.yyyy")</td> 
+				<td>@(t.Category?.name_category ?? "—")</td>
+				<td>@(t.type == 2 ? "Доход" : "Расход")</td>
+				<td class="@(t.type == 2 ? "income" : "expense")"> @(t.type == 2 ? "+" : "−")@t.amount.ToString("N0") ₽ </td>
+				<td>@t.comment</td>
+
+			</tr>
+	}
+	</tbody>
+
+</table>
+@{
+	var income = transactionsForPeriod.Where(t => t.type == 2).Sum(t => t.amount);
+	var expense = transactionsForPeriod.Where(t => t.type == 1).Sum(t => t.amount);
+}
+<div class="summary">
+	Доходы: @income.ToString("N0") ₽ &nbsp; Расходы: @expense.ToString("N0") ₽
+</div>
+@code {
+	
+	private List<Transaction> transactionsForPeriod = new();
+	// private DateTime selectedDate = DateTime.Today;
+
+	private DateTime dateFrom = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+	private DateTime dateTo = DateTime.Today;
+	// private List<Transaction> transactionsForPeriod =>
+	// allTransactions
+	// 		.Where(t => t.occurred_at.Date == selectedDate.Date)
+	// 		.OrderByDescending(t => t.occurred_at)
+	// 		.ToList();
+
+	protected override async Task OnInitializedAsync() => await ReloadTransactions();
+
+	protected async Task ReloadTransactions()
+	{
+		var to = dateTo.Date.AddDays(1);
+
+		await using var db = await DbFactory.CreateDbContextAsync();
+		transactionsForPeriod = await db.Transactions
+			.Where(t => t.user_id == 1
+					 && t.occurred_at >= dateFrom.Date
+					 && t.occurred_at < to)
+			.Include(t => t.Category)
+			.OrderByDescending(t => t.occurred_at)
+			.ToListAsync();
+		// await using var db = await DbFactory.CreateDbContextAsync();
+		// allTransactions = await db.Transactions
+		// 	.Where(t => t.user_id == 1)
+		// 	.Include(t => t.Category)
+		// 	.OrderByDescending(t => t.occurred_at)
+		// 	.ToListAsync();
+		// StateHasChanged();
+	}
+
+}

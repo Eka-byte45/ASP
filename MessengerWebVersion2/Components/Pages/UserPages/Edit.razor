@@ -1,0 +1,152 @@
+@page "/users/edit"
+@using Microsoft.EntityFrameworkCore
+@implements IDisposable
+@using MessengerWebVersion2.Components.Models
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+@inject PersistentComponentState ApplicationState
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>User</h2>
+<hr />
+@if (User is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="User" OnValidSubmit="UpdateUser" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="User.user_id" value="@User.user_id" />
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="first_name" class="form-label">first_name:</label>
+                    <InputText id="first_name" @bind-Value="User.first_name" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => User.first_name" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="last_name" class="form-label">last_name:</label>
+                    <InputText id="last_name" @bind-Value="User.last_name" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => User.last_name" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="phone" class="form-label">phone:</label>
+                    <InputText id="phone" @bind-Value="User.phone" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => User.phone" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="email" class="form-label">email:</label>
+                    <InputText id="email" @bind-Value="User.email" class="form-control" />
+                    <ValidationMessage For="() => User.email" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="password" class="form-label">password:</label>
+                    <InputText id="password" @bind-Value="User.password" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => User.password" class="text-danger" />
+                </div>
+               @*  <div class="mb-3">
+                    <label for="image" class="form-label">image:</label>
+                    <InputText id="image" @bind-Value="User.image" class="form-control" />
+                    <ValidationMessage For="() => User.image" class="text-danger" />
+                </div> *@
+                <div class="mb-3">
+                    <label for="created_at" class="form-label">created_at:</label>
+                    <InputDate id="created_at" @bind-Value="User.created_at" class="form-control" />
+                    <ValidationMessage For="() => User.created_at" class="text-danger" />
+                </div>
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/users">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private long user_id { get; set; }
+
+    [SupplyParameterFromForm]
+    private User? User { get; set; }
+
+    private PersistingComponentStateSubscription? persistingSubscription;
+
+    protected override async Task OnInitializedAsync()
+    {
+        persistingSubscription ??= ApplicationState.RegisterOnPersisting(PersistData);
+
+        if (User is null)
+        {
+            if (!ApplicationState.TryTakeFromJson<User>(nameof(User), out var restoredUser))
+            {
+                using var context = DbFactory.CreateDbContext();
+                User = await context.Users.FirstOrDefaultAsync(m => m.user_id == user_id);
+            }
+            else
+            {
+                User = restoredUser;
+            }
+        }
+
+        if (User is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+    }
+
+    private Task PersistData()
+    {
+        if (User is not null)
+        {
+            ApplicationState.PersistAsJson(nameof(User), User);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateUser()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(User!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!UserExists(User!.user_id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/users");
+    }
+
+    private bool UserExists(long user_id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Users.Any(e => e.user_id == user_id);
+    }
+
+    public void Dispose() => persistingSubscription?.Dispose();
+}

@@ -1,0 +1,52 @@
+@page "/contacts/details"
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>Contact</h2>
+    <hr />
+    @if (contact is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">user_id</dt>
+            <dd class="col-sm-10">@contact.user_id</dd>
+            <dt class="col-sm-2">contact_user_id</dt>
+            <dd class="col-sm-10">@contact.contact_user_id</dd>
+            <dt class="col-sm-2">status</dt>
+            <dd class="col-sm-10">@contact.status</dd>
+            <dt class="col-sm-2">added_at</dt>
+            <dd class="col-sm-10">@contact.added_at</dd>
+        </dl>
+        <div>
+            <a href="@($"/contacts/edit?contact_id={contact.contact_id}")">Edit</a> |
+            <a href="@($"/contacts")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private Contact? contact;
+
+    [SupplyParameterFromQuery]
+    private long contact_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        contact = await context.Contacts.FirstOrDefaultAsync(m => m.contact_id == contact_id);
+
+        if (contact is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

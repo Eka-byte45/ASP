@@ -1,0 +1,40 @@
+@page "/categories"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="categorys/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Categories">
+    <PropertyColumn Property="category => category.user_id" />
+    <PropertyColumn Property="category => category.name_category" />
+    <PropertyColumn Property="category => category.type" />
+    <PropertyColumn Property="category => category.User" />
+    <PropertyColumn Property="category => category.Transactions" />
+
+    <TemplateColumn Context="category">
+        <a href="@($"categories/edit?category_id={category.category_id}")">Edit</a> |
+        <a href="@($"categories/details?category_id={category.category_id}")">Details</a> |
+        <a href="@($"categories/delete?category_id={category.category_id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private CashFlowContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

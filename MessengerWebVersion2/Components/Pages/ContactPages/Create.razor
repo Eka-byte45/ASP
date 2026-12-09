@@ -1,0 +1,65 @@
+@page "/contacts/create"
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Contact</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Contact" OnValidSubmit="AddContact" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="user_id" class="form-label">user_id:</label> 
+                <InputNumber id="user_id" @bind-Value="Contact.user_id" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Contact.user_id" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="contact_user_id" class="form-label">contact_user_id:</label> 
+                <InputNumber id="contact_user_id" @bind-Value="Contact.contact_user_id" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Contact.contact_user_id" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="status" class="form-label">status:</label> 
+                <InputText id="status" @bind-Value="Contact.status" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Contact.status" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="added_at" class="form-label">added_at:</label> 
+                <InputDate id="added_at" @bind-Value="Contact.added_at" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Contact.added_at" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/contacts">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Contact Contact { get; set; } = default!;
+
+    protected override void OnInitialized() => Contact ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddContact()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Contacts.Add(Contact);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/contacts");
+    }
+}

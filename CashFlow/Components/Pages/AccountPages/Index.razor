@@ -1,0 +1,40 @@
+@page "/accounts"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="accounts/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Accounts">
+    <PropertyColumn Property="account => account.user_id" />
+    <PropertyColumn Property="account => account.name_account" />
+    <PropertyColumn Property="account => account.start_balance" />
+    <PropertyColumn Property="account => account.created_at" />
+    <PropertyColumn Property="account => account.User" />
+
+    <TemplateColumn Context="account">
+        <a href="@($"accounts/edit?account_id={account.account_id}")">Edit</a> |
+        <a href="@($"accounts/details?account_id={account.account_id}")">Details</a> |
+        <a href="@($"accounts/delete?account_id={account.account_id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private CashFlowContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

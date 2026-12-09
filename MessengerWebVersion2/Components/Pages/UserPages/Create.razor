@@ -1,0 +1,80 @@
+@page "/users/create"
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>User</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="User" OnValidSubmit="AddUser" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="first_name" class="form-label">first_name:</label> 
+                <InputText id="first_name" @bind-Value="User.first_name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.first_name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="last_name" class="form-label">last_name:</label> 
+                <InputText id="last_name" @bind-Value="User.last_name" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.last_name" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="phone" class="form-label">phone:</label> 
+                <InputText id="phone" @bind-Value="User.phone" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.phone" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <label for="email" class="form-label">email:</label> 
+                <InputText id="email" @bind-Value="User.email" class="form-control" /> 
+                <ValidationMessage For="() => User.email" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="password" class="form-label">password:</label> 
+                <InputText id="password" @bind-Value="User.password" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => User.password" class="text-danger" /> 
+            </div>        
+            @* <div class="mb-3">
+                <label for="image" class="form-label">image:</label> 
+                <InputText id="image" @bind-Value="User.image" class="form-control" /> 
+                <ValidationMessage For="() => User.image" class="text-danger" /> 
+            </div>   *@      
+            <div class="mb-3">
+                <label for="created_at" class="form-label">created_at:</label> 
+                <InputDate id="created_at" @bind-Value="User.created_at" class="form-control" /> 
+                <ValidationMessage For="() => User.created_at" class="text-danger" /> 
+            </div>        
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/users">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private User User { get; set; } = default!;
+
+    protected override void OnInitialized() => User ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddUser()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Users.Add(User);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/users");
+    }
+}

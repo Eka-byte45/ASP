@@ -1,0 +1,171 @@
+@page "/transactions/edit"
+@using Microsoft.EntityFrameworkCore
+@implements IDisposable
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+@inject PersistentComponentState ApplicationState
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Transaction</h2>
+<hr />
+@if (Transaction is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Transaction" OnValidSubmit="UpdateTransaction" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Transaction.transaction_id" value="@Transaction.transaction_id" />
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="user_id" class="form-label">user_id:</label>
+                    <InputNumber id="user_id" @bind-Value="Transaction.user_id" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Transaction.user_id" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="account_id" class="form-label">account_id:</label>
+                    <InputNumber id="account_id" @bind-Value="Transaction.account_id" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Transaction.account_id" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="category_id" class="form-label">category_id:</label>
+                    <InputNumber id="category_id" @bind-Value="Transaction.category_id" class="form-control" />
+                    <ValidationMessage For="() => Transaction.category_id" class="text-danger" />
+                </div>
+                @* <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="type" class="form-label">type:</label>
+                    <InputText id="type" @bind-Value="Transaction.type" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Transaction.type" class="text-danger" />
+                </div> *@
+                <div class="mb-3">
+                    <label for="amount" class="form-label">amount:</label>
+                    <InputNumber id="amount" @bind-Value="Transaction.amount" class="form-control" />
+                    <ValidationMessage For="() => Transaction.amount" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="occurred_at" class="form-label">occurred_at:</label>
+                    <InputDate id="occurred_at" @bind-Value="Transaction.occurred_at" class="form-control" />
+                    <ValidationMessage For="() => Transaction.occurred_at" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="comment" class="form-label">comment:</label>
+                    <InputText id="comment" @bind-Value="Transaction.comment" class="form-control" />
+                    <ValidationMessage For="() => Transaction.comment" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="created_at" class="form-label">created_at:</label>
+                    <InputDate id="created_at" @bind-Value="Transaction.created_at" class="form-control" />
+                    <ValidationMessage For="() => Transaction.created_at" class="text-danger" />
+                </div>
+               @*  <div class="mb-3">
+                    <label for="user" class="form-label">User:</label>
+                    <InputText id="user" @bind-Value="Transaction.User" class="form-control" />
+                    <ValidationMessage For="() => Transaction.User" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="account" class="form-label">Account:</label>
+                    <InputText id="account" @bind-Value="Transaction.Account" class="form-control" />
+                    <ValidationMessage For="() => Transaction.Account" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="category" class="form-label">Category:</label>
+                    <InputText id="category" @bind-Value="Transaction.Category" class="form-control" />
+                    <ValidationMessage For="() => Transaction.Category" class="text-danger" />
+                </div> *@
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/transactions">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int transaction_id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Transaction? Transaction { get; set; }
+
+    private PersistingComponentStateSubscription? persistingSubscription;
+
+    protected override async Task OnInitializedAsync()
+    {
+        persistingSubscription ??= ApplicationState.RegisterOnPersisting(PersistData);
+
+        if (Transaction is null)
+        {
+            if (!ApplicationState.TryTakeFromJson<Transaction>(nameof(Transaction), out var restoredTransaction))
+            {
+                using var context = DbFactory.CreateDbContext();
+                Transaction = await context.Transactions.FirstOrDefaultAsync(m => m.transaction_id == transaction_id);
+            }
+            else
+            {
+                Transaction = restoredTransaction;
+            }
+        }
+
+        if (Transaction is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+    }
+
+    private Task PersistData()
+    {
+        if (Transaction is not null)
+        {
+            ApplicationState.PersistAsJson(nameof(Transaction), Transaction);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateTransaction()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Transaction!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!TransactionExists(Transaction!.transaction_id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/transactions");
+    }
+
+    private bool TransactionExists(int transaction_id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Transactions.Any(e => e.transaction_id == transaction_id);
+    }
+
+    public void Dispose() => persistingSubscription?.Dispose();
+}

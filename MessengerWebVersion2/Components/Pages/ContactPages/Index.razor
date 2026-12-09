@@ -1,0 +1,39 @@
+@page "/contacts"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="contacts/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Contacts">
+    <PropertyColumn Property="contact => contact.user_id" />
+    <PropertyColumn Property="contact => contact.contact_user_id" />
+    <PropertyColumn Property="contact => contact.status" />
+    <PropertyColumn Property="contact => contact.added_at" />
+
+    <TemplateColumn Context="contact">
+        <a href="@($"contacts/edit?contact_id={contact.contact_id}")">Edit</a> |
+        <a href="@($"contacts/details?contact_id={contact.contact_id}")">Details</a> |
+        <a href="@($"contacts/delete?contact_id={contact.contact_id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private MessengerWebVersion2Context context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}

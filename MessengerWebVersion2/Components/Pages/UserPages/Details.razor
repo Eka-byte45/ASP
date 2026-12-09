@@ -1,0 +1,58 @@
+@page "/users/details"
+@using Microsoft.EntityFrameworkCore
+@using MessengerWebVersion2.Components.Models
+@inject IDbContextFactory<MessengerWebVersion2Context> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Details</PageTitle>
+
+<h1>Details</h1>
+
+<div>
+    <h2>User</h2>
+    <hr />
+    @if (user is null)
+    {
+        <p><em>Loading...</em></p>
+    }
+    else {
+        <dl class="row">
+            <dt class="col-sm-2">first_name</dt>
+            <dd class="col-sm-10">@user.first_name</dd>
+            <dt class="col-sm-2">last_name</dt>
+            <dd class="col-sm-10">@user.last_name</dd>
+            <dt class="col-sm-2">phone</dt>
+            <dd class="col-sm-10">@user.phone</dd>
+            <dt class="col-sm-2">email</dt>
+            <dd class="col-sm-10">@user.email</dd>
+            <dt class="col-sm-2">password</dt>
+            <dd class="col-sm-10">@user.password</dd>
+            <dt class="col-sm-2">image</dt>
+            <dd class="col-sm-10">@user.image</dd>
+            <dt class="col-sm-2">created_at</dt>
+            <dd class="col-sm-10">@user.created_at</dd>
+        </dl>
+        <div>
+            <a href="@($"/users/edit?user_id={user.user_id}")">Edit</a> |
+            <a href="@($"/users")">Back to List</a>
+        </div>
+    }
+</div>
+
+@code {
+    private User? user;
+
+    [SupplyParameterFromQuery]
+    private long user_id { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        using var context = DbFactory.CreateDbContext();
+        user = await context.Users.FirstOrDefaultAsync(m => m.user_id == user_id);
+
+        if (user is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+        }
+    }
+}

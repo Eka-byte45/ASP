@@ -1,0 +1,141 @@
+@page "/categories/edit"
+@using Microsoft.EntityFrameworkCore
+@implements IDisposable
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+@inject PersistentComponentState ApplicationState
+
+<PageTitle>Edit</PageTitle>
+
+<h1>Edit</h1>
+
+<h2>Category</h2>
+<hr />
+@if (Category is null)
+{
+    <p><em>Loading...</em></p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm method="post" Model="Category" OnValidSubmit="UpdateCategory" FormName="edit" Enhance>
+                <DataAnnotationsValidator />
+                <ValidationSummary role="alert"/>
+                <input type="hidden" name="Category.category_id" value="@Category.category_id" />
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="user_id" class="form-label">user_id:</label>
+                    <InputNumber id="user_id" @bind-Value="Category.user_id" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Category.user_id" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="name_category" class="form-label">name_category:</label>
+                    <InputText id="name_category" @bind-Value="Category.name_category" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Category.name_category" class="text-danger" />
+                </div>
+               @*  <div class="mb-3">
+                <span class="text-danger">*</span>
+                    <label for="type" class="form-label">type:</label>
+                    <InputText id="type" @bind-Value="Category.type" class="form-control" aria-required="true"/>
+                    <ValidationMessage For="() => Category.type" class="text-danger" />
+                </div> *@
+                @* <div class="mb-3">
+                    <label for="user" class="form-label">User:</label>
+                    <InputText id="user" @bind-Value="Category.User" class="form-control" />
+                    <ValidationMessage For="() => Category.User" class="text-danger" />
+                </div> *@
+                @* <div class="mb-3">
+                    <label for="transactions" class="form-label">Transactions:</label>
+                    <InputText id="transactions" @bind-Value="Category.Transactions" class="form-control" />
+                    <ValidationMessage For="() => Category.Transactions" class="text-danger" />
+                </div> *@
+                <button type="submit" class="btn btn-primary">Save</button>
+            </EditForm>
+        </div>
+    </div>
+}
+
+<div>
+    <a href="/categorys">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    private int category_id { get; set; }
+
+    [SupplyParameterFromForm]
+    private Category? Category { get; set; }
+
+    private PersistingComponentStateSubscription? persistingSubscription;
+
+    protected override async Task OnInitializedAsync()
+    {
+        persistingSubscription ??= ApplicationState.RegisterOnPersisting(PersistData);
+
+        if (Category is null)
+        {
+            if (!ApplicationState.TryTakeFromJson<Category>(nameof(Category), out var restoredCategory))
+            {
+                using var context = DbFactory.CreateDbContext();
+                Category = await context.Categories.FirstOrDefaultAsync(m => m.category_id == category_id);
+            }
+            else
+            {
+                Category = restoredCategory;
+            }
+        }
+
+        if (Category is null)
+        {
+            NavigationManager.NavigateTo("notfound");
+            return;
+        }
+    }
+
+    private Task PersistData()
+    {
+        if (Category is not null)
+        {
+            ApplicationState.PersistAsJson(nameof(Category), Category);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    // To protect from overposting attacks, enable the specific properties you want to bind to.
+    // For more information, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task UpdateCategory()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Attach(Category!).State = EntityState.Modified;
+
+        try
+        {
+            await context.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            if (!CategoryExists(Category!.category_id))
+            {
+                NavigationManager.NavigateTo("notfound");
+            }
+            else
+            {
+                throw;
+            }
+        }
+
+        NavigationManager.NavigateTo("/categories");
+    }
+
+    private bool CategoryExists(int category_id)
+    {
+        using var context = DbFactory.CreateDbContext();
+        return context.Categories.Any(e => e.category_id == category_id);
+    }
+
+    public void Dispose() => persistingSubscription?.Dispose();
+}

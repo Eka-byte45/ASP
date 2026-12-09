@@ -1,0 +1,40 @@
+﻿@* @page "/contacts" *@
+@using MessengerWebVersion2.Components.Models
+@using MessengerWebVersion2.Data
+
+@inject ContactService ContactService
+@inject NavigationManager Nav
+
+<h3>Мои контакты</h3>
+
+@if (_contacts == null) 
+{
+    <p><em>Загрузка...</em></p>
+}
+else if (!_contacts.Any())
+{
+    <p>Список контактов пуст.</p>
+}
+else
+{
+    @foreach (var contact in _contacts)
+    {
+        <div class="contact-item">
+            @contact.display_name
+        </div>
+    }
+}
+
+@code {
+    private List<ContactItemDto> _contacts = new();
+    protected override async Task OnInitializedAsync()
+    {
+        _contacts = await ContactService.GetContactListAsync(CurrentUserId);
+    }
+
+    private void OpenChat(long interlocutorId)
+    {
+        Nav.NavigateTo($"/chat/{interlocutorId}");
+    }
+    private long CurrentUserId = 1;
+}

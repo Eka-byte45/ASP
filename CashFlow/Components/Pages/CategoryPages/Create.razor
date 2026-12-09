@@ -1,0 +1,69 @@
+@page "/categories/create"
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Create</PageTitle>
+
+<h1>Create</h1>
+
+<h2>Category</h2>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <EditForm method="post" Model="Category" OnValidSubmit="AddCategory" FormName="create" Enhance>
+            <DataAnnotationsValidator />
+            <ValidationSummary class="text-danger" role="alert"/>
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="user_id" class="form-label">user_id:</label> 
+                <InputNumber id="user_id" @bind-Value="Category.user_id" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Category.user_id" class="text-danger" /> 
+            </div>        
+            <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="name_category" class="form-label">name_category:</label> 
+                <InputText id="name_category" @bind-Value="Category.name_category" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Category.name_category" class="text-danger" /> 
+            </div>        
+            @* <div class="mb-3">
+                <span class="text-danger">*</span>
+                <label for="type" class="form-label">type:</label> 
+                <InputText id="type" @bind-Value="Category.type" class="form-control" aria-required="true"/> 
+                <ValidationMessage For="() => Category.type" class="text-danger" /> 
+            </div>  *@       
+            @* <div class="mb-3">
+                <label for="user" class="form-label">User:</label> 
+                <InputText id="user" @bind-Value="Category.User" class="form-control" /> 
+                <ValidationMessage For="() => Category.User" class="text-danger" /> 
+            </div>     *@    
+           @*  <div class="mb-3">
+                <label for="transactions" class="form-label">Transactions:</label> 
+                <InputText id="transactions" @bind-Value="Category.Transactions" class="form-control" /> 
+                <ValidationMessage For="() => Category.Transactions" class="text-danger" /> 
+            </div>     *@    
+            <button type="submit" class="btn btn-primary">Create</button>
+        </EditForm>
+    </div>
+</div>
+
+<div>
+    <a href="/categorys">Back to List</a>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private Category Category { get; set; } = default!;
+
+    protected override void OnInitialized() => Category ??= new();
+
+    // To protect from overposting attacks, see https://learn.microsoft.com/aspnet/core/blazor/forms/#mitigate-overposting-attacks.
+    private async Task AddCategory()
+    {
+        using var context = DbFactory.CreateDbContext();
+        context.Categories.Add(Category);
+        await context.SaveChangesAsync();
+        NavigationManager.NavigateTo("/categories");
+    }
+}

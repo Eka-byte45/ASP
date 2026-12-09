@@ -1,0 +1,179 @@
+﻿@rendermode InteractiveServer
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbFactory
+
+	<div @onclick="Close">
+		<div @onclick:stopPropagation="true">
+			<h3>Категории</h3>
+			<label>
+				Показать:
+				<select @bind="viewType" @bind:after="LoadCategories">
+					<option value="2">Доход</option>
+					<option value="1">Расход</option>
+				</select>
+				
+			</label>
+
+			<ul>
+				@foreach(var c in categories)
+			{
+				<li>
+					@if (editingId == c.category_id)
+					{
+						<input @bind="editingName" />
+						<button type="button" class="ok" @onclick="SaveEdit">✓</button>
+						<button type="button" @onclick="() => editingId = null">✕</button>
+					}
+					else
+					{
+						<span>@c.name_category</span>
+						<button @onclick="() => StartEdit(c)">✎</button>
+						<button type="button"class="danger" @onclick="() => Delete(c)">🗑</button>
+					}
+				</li>
+			}
+			@if (categories.Count == 0)
+			{
+				<li class="empty">Пока ничего нет</li>
+			}
+		</ul>
+
+		<div>
+			<select @bind="newType">
+				<option value="2">Доход</option>
+				<option value="1">Расход</option>
+			</select>
+			<input @bind="newName" placeholder="Название категории" />
+			<button type="button" @onclick="Add">Добавить</button>
+		</div>
+
+		@if (error != null)
+		{
+			<p class="error">@error</p>
+		}
+
+		<button type="button" @onclick="Close">Закрыть</button>
+		</div>
+	</div>
+
+
+
+@code {
+    [Parameter] public byte InitialType { get; set; } = 2;
+    [Parameter] public EventCallback OnClosed { get; set; }
+
+    private byte viewType;
+    private byte newType;
+    private string newName = "";
+    private string? editingName;
+    private int? editingId;
+    private string? error;
+    private List<Category> categories = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        viewType = InitialType is 1 or 2 ? InitialType : (byte)2;
+        newType = viewType;
+        await LoadCategories();
+    }
+
+    private async Task LoadCategories()
+    {
+        editingId = null;
+        await using var db = await DbFactory.CreateDbContextAsync();
+        categories = await db.Categories
+            .Where(c => c.user_id == 1 && c.type == viewType)
+            .OrderBy(c => c.name_category)
+            .ToListAsync();
+    }
+
+    private async Task Add()
+    {
+        error = null;
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            error = "Введите название категории";
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var exists = await db.Categories.AnyAsync(c =>
+            c.user_id == 1
+            && c.type == newType
+            && c.name_category.Trim().ToLower() == newName.Trim().ToLower());
+
+        if (exists)
+        {
+            error = "Такая категория уже есть";
+            return;
+        }
+
+        db.Categories.Add(new Category
+        {
+            user_id = 1,
+            type = newType,
+            name_category = newName.Trim()
+        });
+        await db.SaveChangesAsync();
+
+        newName = "";
+        if (newType != viewType)
+        {
+            viewType = newType;
+        }
+        await LoadCategories();
+    }
+
+    private void StartEdit(Category c)
+    {
+        editingId = c.category_id;
+        editingName = c.name_category;
+        error = null;
+    }
+
+    private async Task SaveEdit()
+    {
+        error = null;
+        if (editingId is null) return;
+        if (string.IsNullOrWhiteSpace(editingName))
+        {
+            error = "Введите название категории";
+            return;
+        }
+
+        await using var db = await DbFactory.CreateDbContextAsync();
+        var cat = await db.Categories.FirstOrDefaultAsync(c => c.category_id == editingId);
+        if (cat is null) return;
+
+        cat.name_category = editingName.Trim();
+        await db.SaveChangesAsync();
+
+        editingId = null;
+        await LoadCategories();
+    }
+
+    private async Task Delete(Category c)
+    {
+        error = null;
+        await using var db = await DbFactory.CreateDbContextAsync();
+
+        var used = await db.Transactions.AnyAsync(t => t.category_id == c.category_id);
+        if (used)
+        {
+            error = "Эта категория уже используется в операциях — сначала удалите или переведите эти записи";
+            return;
+        }
+
+        db.Categories.Remove(c);
+        await db.SaveChangesAsync();
+        await LoadCategories();
+    }
+
+    private async Task Close()
+    {
+        editingId = null;
+        await OnClosed.InvokeAsync();
+    }
+
+}

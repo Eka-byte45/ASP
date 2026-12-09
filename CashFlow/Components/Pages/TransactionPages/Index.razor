@@ -1,0 +1,46 @@
+@page "/transactions"
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@implements IAsyncDisposable
+@inject IDbContextFactory<CashFlowContext> DbFactory
+@inject NavigationManager NavigationManager
+
+<PageTitle>Index</PageTitle>
+
+<h1>Index</h1>
+
+<p>
+    <a href="transactions/create">Create New</a>
+</p>
+
+<QuickGrid Class="table" Items="context.Transactions">
+    <PropertyColumn Property="transaction => transaction.user_id" />
+    <PropertyColumn Property="transaction => transaction.account_id" />
+    <PropertyColumn Property="transaction => transaction.category_id" />
+    <PropertyColumn Property="transaction => transaction.type" />
+    <PropertyColumn Property="transaction => transaction.amount" />
+    <PropertyColumn Property="transaction => transaction.occurred_at" />
+    <PropertyColumn Property="transaction => transaction.comment" />
+    <PropertyColumn Property="transaction => transaction.created_at" />
+    <PropertyColumn Property="transaction => transaction.User" />
+    <PropertyColumn Property="transaction => transaction.Account" />
+    <PropertyColumn Property="transaction => transaction.Category" />
+
+    <TemplateColumn Context="transaction">
+        <a href="@($"transactions/edit?transaction_id={transaction.transaction_id}")">Edit</a> |
+        <a href="@($"transactions/details?transaction_id={transaction.transaction_id}")">Details</a> |
+        <a href="@($"transactions/delete?transaction_id={transaction.transaction_id}")">Delete</a>
+    </TemplateColumn>
+</QuickGrid>
+
+@code {
+    private CashFlowContext context = default!;
+
+    protected override void OnInitialized()
+    {
+        context = DbFactory.CreateDbContext();
+    }
+
+    public async ValueTask DisposeAsync() => await context.DisposeAsync();
+}
