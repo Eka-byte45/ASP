@@ -1,0 +1,185 @@
+﻿@page "/analytics"
+@rendermode InteractiveServer
+@using MudBlazor
+@using Microsoft.EntityFrameworkCore
+@using CashFlow.Components.Models
+@inject IDbContextFactory<CashFlowContext> DbContextFactory
+
+<h3>Аналитика</h3>
+<div class="period-filter">
+    <button class="@PresetClass(1)" @onclick="() => SetPreset(1)">Этот месяц</button>
+    <button class="@PresetClass(2)" @onclick="() => SetPreset(2)">Прошлый месяц</button>
+    <button class="@PresetClass(3)" @onclick="() => SetPreset(3)">Этот год</button>
+    <button class="@PresetClass(4)" @onclick="() => SetPreset(4)">Всё время</button>
+    <label>С <input type="date" @bind="dateFrom" /></label>
+    <label>По <input type="date" @bind="dateTo" /></label>
+    <button @onclick="Load">Показать</button>
+</div>
+
+<div class="summary-cards">
+    <div class="card income">
+        <span>Доходы</span>
+        <b class="income">@income.ToString("N0") ₽</b>
+    </div>
+    <div class="card expense">
+        <span>Расходы</span>
+        <b class="expense">@expense.ToString("N0") ₽</b>
+    </div>
+    <div class="card">
+        <span>Баланс</span>
+        <b class="@(balance >= 0 ? "income" : "expense")">@balance.ToString("N0") ₽</b>
+    </div>
+</div>
+
+<div class="type-switch">
+    <button class="@TypeClass(1)" @onclick="() => SwitchType(1)">Расходы</button>
+    <button class="@TypeClass(2)" @onclick="() => SwitchType(2)">Доходы</button>
+</div>
+
+@if (chartData.Length == 0)
+{
+    <p class="empty">@(selectedType == 1 ? "Расходов" : "Доходов") за выбранный период нет</p>
+}
+else
+{
+    <div class="chart-row">
+        <MudPaper Class="pa-4">
+            <MudChart T="double"
+                      ChartType="ChartType.Donut"
+                      ChartSeries="@([chartData])"
+                      ChartLabels="@chartLabels"
+                      Width="320px" Height="320px">
+                <CustomGraphics>
+                    <text class="mud-donut-text mud-typography-h4" x="50%" y="47%">
+                        @currentTotal.ToString("N0")
+                    </text>
+                    <text class="mud-donut-text" x="50%" y="56%">₽</text>
+                </CustomGraphics>
+            </MudChart>
+        </MudPaper>
+
+        <div class="top-list">
+            <h4>По категориям</h4>
+            <ul>
+                @foreach (var c in topCategories)
+                {
+                    <li>
+                        <span class="dot" style="background:@c.Color"></span>
+                        <span>@c.Name</span>
+                        <span class="amount">@c.Amount.ToString("N0") ₽</span>
+                        <span class="percent">@c.Percent.ToString("0.#")%</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+    }
+
+@code {
+	private List<Transaction> transactions = new();
+	private DateTime dateFrom = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+	private DateTime dateTo = DateTime.Today;
+	private int preset = 1;
+	private byte selectedType = 1;
+	private double[] chartData = Array.Empty<double>();
+	private string[] chartLabels = Array.Empty<string>();
+	private decimal income, expense, balance;
+	private decimal currentTotal => selectedType == 1 ? expense : income;
+	private List<(string Name, decimal Amount, double Percent, string Color)> topCategories = new();
+    private static readonly string[] Palette =
+   {
+        "#E15759", "#4C8BF5", "#57C785", "#F5A742", "#9B59B6", "#34B3A0",
+        "#F06292", "#7986CB", "#A1887F", "#90A4AE"
+    };
+
+    protected override async Task OnInitializedAsync() => await Load();
+
+    private async Task Load()
+    {
+        var to = dateTo.Date.AddDays(1);
+
+        await using var db = await DbContextFactory.CreateDbContextAsync();
+        transactions = await db.Transactions
+            .Where(t => t.user_id == 1
+                        && t.occurred_at >= dateFrom.Date
+                        && t.occurred_at < to)
+            .Include(t => t.Category)
+            .ToListAsync();
+
+        Recalculate();
+    }
+
+    private void Recalculate()
+    {
+        income = transactions.Where(t => t.type == 2).Sum(t => t.amount);
+        expense = transactions.Where(t => t.type == 1).Sum(t => t.amount);
+        balance = income - expense;
+
+        var groups = transactions
+            .Where(t => t.type == selectedType)
+            .GroupBy(t => t.Category?.name_category ?? "Без категории")
+            .Select(g => new { Name = g.Key, Sum = g.Sum(x => x.amount) })
+            .OrderByDescending(x => x.Sum)
+            .ToList();
+
+        var total = groups.Sum(g => g.Sum);
+        if (total > 0)
+        {
+            topCategories = groups
+                .Select((g, i) => (
+                    g.Name,
+                    g.Sum,
+                    Percent: (double)g.Sum / (double)total * 100,
+                    Palette[i % Palette.Length]))
+                .ToList();
+
+            chartData = topCategories.Select(c => (double)c.Amount).ToArray();
+            chartLabels = topCategories.Select(c => c.Name).ToArray();
+        }
+        else
+        {
+            topCategories.Clear();
+            chartData = Array.Empty<double>();
+            chartLabels = Array.Empty<string>();
+        }
+    }
+
+    private async Task SwitchType(byte t)
+    {
+        selectedType = t;
+        Recalculate(); // период тот же, просто другая срезка данных
+        await Task.CompletedTask;
+    }
+
+    private async Task SetPreset(int p)
+    {
+        preset = p;
+        var today = DateTime.Today;
+
+        switch (p)
+        {
+            case 1:
+                dateFrom = new(today.Year, today.Month, 1);
+                dateTo = today;
+                break;
+            case 2:
+                var first = new DateTime(today.Year, today.Month, 1);
+                dateFrom = first.AddMonths(-1);
+                dateTo = first.AddDays(-1);
+                break;
+            case 3:
+                dateFrom = new(today.Year, 1, 1);
+                dateTo = today;
+                break;
+            case 4:
+                dateFrom = new DateTime(2000, 1, 1);
+                dateTo = today;
+                break;
+        }
+
+        await Load();
+    }
+
+    private string PresetClass(int p) => preset == p ? "active" : "";
+    private string TypeClass(byte t) => selectedType == t ? "active" : "";
+}

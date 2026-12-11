@@ -1,0 +1,103 @@
+﻿.period-filter {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin: 12px 0;
+	flex-wrap: wrap;
+}
+
+	.period-filter .active {
+		background: #4C8BF5;
+		color: #fff;
+		border-color: #4C8BF5;
+	}
+
+.summary-cards {
+	display: flex;
+	gap: 16px;
+	margin: 16px 0;
+	flex-wrap: wrap;
+}
+
+	.summary-cards .card {
+		flex: 1;
+		min-width: 160px;
+		padding: 12px 16px;
+		border: 1px solid #e0e0e0;
+		border-radius: 8px;
+		background: #fafafa;
+	}
+
+		.summary-cards .card span {
+			display: block;
+			color: #777;
+			font-size: 13px;
+		}
+
+	.summary-cards b {
+		font-size: 20px;
+	}
+
+.income {
+	color: #2e7d32;
+}
+
+.expense {
+	color: #c62828;
+}
+
+.type-switch {
+	display: flex;
+	gap: 8px;
+	margin: 16px 0 8px;
+}
+
+	.type-switch .active {
+		background: #4C8BF5;
+		color: #fff;
+		border-color: #4C8BF5;
+	}
+
+.chart-row {
+	display: flex;
+	gap: 32px;
+	align-items: flex-start;
+	flex-wrap: wrap;
+}
+
+.top-list {
+	flex: 1;
+	min-width: 260px;
+}
+
+	.top-list ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+
+	.top-list li {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 6px 0;
+		border-bottom: 1px solid #f0f0f0;
+	}
+
+	.top-list .dot {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		flex-shrink: 0;
+	}
+
+	.top-list .amount {
+		margin-left: auto;
+		font-weight: 600;
+	}
+
+	.top-list .percent {
+		color: #999;
+		min-width: 48px;
+		text-align: right;
+	}
