@@ -4,58 +4,89 @@
 @using CashFlow.Components.Models
 @inject IDbContextFactory<CashFlowContext> DbFactory
 
-<EntryForm Standalone="false" OnSaved="ReloadTransactions" />
+<div class="page">
+	<header class="page-head">
+		<h1>Главная</h1>
+		<span class="muted">@dateFrom.ToString("dd.MM.yyyy") — @dateTo.ToString("dd.MM.yyyy")</span>
+	</header>
 
-<div class="period-filter">
-	<label>
-		С <input type="date" @bind="dateFrom"/>
-	</label>
-	<label>
-		По <input type="date" @bind="dateTo"/>
-	</label>
-	<button @onclick="ReloadTransactions">Показать</button>
-</div>
-@* <input type="date" @bind="selectedDate" />
+	<EntryForm Standalone="false" OnSaved="ReloadTransactions" />
+
+	<section class="card filter-card">
+		<div class="filter-row">
+			<label>
+				<span>С</span>
+				<input type="date" @bind="dateFrom" />
+			</label>
+			<label>
+				<span>По</span>
+				<input type="date" @bind="dateTo" />
+			</label>
+			<button class="primary" @onclick="ReloadTransactions">Показать</button>
+		</div>
+	</section>
+	@* <input type="date" @bind="selectedDate" />
  *@
-<table>
-	<thead>
-		<tr>
-			<th>Дата</th>
-			<th>Категория</th>
-			<th>Тип</th>
-			<th>Сумма</th>
-			<th>Комментарий</th>
-		</tr>
-	</thead>
+	<section class="card table-card">
+		<table>
+			<thead>
+				<tr>
+					<th>Дата</th>
+					<th>Категория</th>
+					<th>Тип</th>
+					<th class="num">Сумма</th>
+					<th>Комментарий</th>
+				</tr>
+			</thead>
 
-	<tbody>
-		@if(transactionsForPeriod.Count == 0)
-		{
-			<tr><td cosplan="4" class="empty">Записей нет</td></tr>
-		}
-		@foreach(var t in transactionsForPeriod)
-		{
-			<tr>
-				<td>@t.occurred_at.ToString("dd.MM.yyyy")</td> 
-				<td>@(t.Category?.name_category ?? "—")</td>
-				<td>@(t.type == 2 ? "Доход" : "Расход")</td>
-				<td class="@(t.type == 2 ? "income" : "expense")"> @(t.type == 2 ? "+" : "−")@t.amount.ToString("N0") ₽ </td>
-				<td>@t.comment</td>
+			<tbody>
+				@if (transactionsForPeriod.Count == 0)
+				{
+					<tr><td colspan="5" class="empty">Записей нет</td></tr>
+				}
+				@foreach (var t in transactionsForPeriod)
+				{
+					<tr>
+						<td class="date">@t.occurred_at.ToString("dd.MM.yyyy")</td>
+						<td>@(t.Category?.name_category ?? "—")</td>
+						<td>
+							<span class="pill @(t.type == 2 ? "pill-income" : "pill-expense")"> @(t.type == 2 ? "Доход" : "Расход") </span>
+						</td>
+						<td class="num @(t.type == 2 ? "income" : "expense")"
+							data-sign="@(t.type == 2 ? "+" : "−")">
+							@t.amount.ToString("N0") ₽
+						</td>
+						<td class="comment">@t.comment</td>
 
-			</tr>
+					</tr>
+				}
+			</tbody>
+
+		</table>
+	</section>
+	@{
+		var income = transactionsForPeriod.Where(t => t.type == 2).Sum(t => t.amount);
+		var expense = transactionsForPeriod.Where(t => t.type == 1).Sum(t => t.amount);
 	}
-	</tbody>
-
-</table>
-@{
-	var income = transactionsForPeriod.Where(t => t.type == 2).Sum(t => t.amount);
-	var expense = transactionsForPeriod.Where(t => t.type == 1).Sum(t => t.amount);
-}
-<div class="summary">
+	@* <div class="summary">
 	Доходы: @income.ToString("N0") ₽ &nbsp; Расходы: @expense.ToString("N0") ₽
+</div> *@
+	<div class="summary">
+		<div class="summary-item income">
+			<span class="summary-label">Доходы</span>
+			<span class="summary-value">+@income.ToString("N0") ₽</span>
+		</div> <div class="summary-item expense">
+			<span class="summary-label">Расходы</span>
+			<span class="summary-value">−@expense.ToString("N0") ₽</span>
+		</div>
+		<div class="summary-item balance">
+			<span class="summary-label">Баланс</span>
+			<span class="summary-value">@((income >= expense ? "+" : "−") + (income - expense).ToString("N0")) ₽</span>
+		</div>
+	</div>
 </div>
 @code {
-	
+
 	private List<Transaction> transactionsForPeriod = new();
 	// private DateTime selectedDate = DateTime.Today;
 

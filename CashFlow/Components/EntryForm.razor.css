@@ -1,0 +1,151 @@
+﻿/* ---------- EntryForm ---------- */
+.entry-form {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 16px;
+	box-shadow: var(--shadow);
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.entry-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-wrap: wrap;
+	padding: 2px 2px;
+}
+
+.entry-head-label {
+	font-size: 12px;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: .05em;
+}
+
+/* строка «подпись + поле» */
+.field {
+	display: grid;
+	grid-template-columns: 96px 1fr;
+	align-items: center;
+	gap: 10px;
+}
+
+.field-label {
+	font-size: 12px;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+	padding-top: 7px; /* поднять подпись к полю по базовой линии */
+	white-space: nowrap;
+}
+
+.field-input {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+	.field-input input,
+	.field-input select,
+	.field-input textarea {
+		width: 100%; /* перекрывает width:100% из общих стилей — не ломает */
+		background: var(--surface);
+	}
+
+	.field-input textarea {
+		resize: vertical;
+		min-height: 44px;
+		white-space: pre-wrap;
+	}
+
+/* радиокнопки «Доход / Расход» */
+.radio {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	cursor: pointer;
+	user-select: none;
+	padding: 4px 8px;
+	border-radius: 8px;
+}
+
+	.radio:hover {
+		background: #f1f3f9;
+	}
+
+	.radio input[type="radio"] {
+		accent-color: var(--accent);
+		width: 16px;
+		height: 16px;
+		cursor: pointer;
+	}
+
+/* строка категории: селект + кнопка в одной линии */
+.category-row {
+	display: flex;
+	gap: 8px;
+	align-items: stretch;
+	flex-wrap: wrap;
+}
+
+	.category-row select {
+		flex: 1 1 200px;
+		width: auto;
+	}
+
+	.category-row button.ghost {
+		flex: 0 0 auto;
+	}
+
+/* кнопки внизу */
+.entry-actions {
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	margin-top: 4px;
+}
+
+	.entry-actions button.primary {
+		font-weight: 600;
+	}
+
+	.entry-actions button.ghost {
+		background: transparent;
+		border-color: transparent;
+		color: var(--muted);
+	}
+
+		.entry-actions button.ghost:hover {
+			background: #f1f3f9;
+			color: var(--text);
+		}
+
+/* ошибка — общий класс с модалкой */
+.error {
+	color: var(--danger);
+	font-size: 12px;
+	background: var(--expense-soft);
+	border-radius: 8px;
+	padding: 8px 10px;
+	margin: 0;
+}
+
+@media (max-width: 480px) {
+	.field {
+		grid-template-columns: 1fr;
+	}
+
+	.field-label {
+		padding-top: 0;
+	}
+
+	.entry-head {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 4px;
+	}
+}

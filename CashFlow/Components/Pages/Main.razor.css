@@ -1,0 +1,209 @@
+﻿/* ---------- Главная ---------- */
+.page {
+	max-width: 960px;
+	margin: 0 auto;
+	padding: 24px 16px 64px;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.page-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+	.page-head h1 {
+		margin: 0;
+		font-size: 22px;
+		letter-spacing: -.3px;
+	}
+
+.muted {
+	color: var(--muted);
+}
+
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 16px;
+	box-shadow: var(--shadow);
+}
+
+/* фильтр периода */
+.filter-row {
+	display: flex;
+	align-items: flex-end;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+	.filter-row label {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		font-size: 12px;
+		color: var(--muted);
+	}
+
+		.filter-row label input {
+			width: 150px;
+		}
+
+button.primary {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+	button.primary:hover {
+		background: #2459d6;
+	}
+
+/* таблица */
+.table-card {
+	overflow-x: auto;
+	padding: 8px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	min-width: 620px;
+}
+
+th, td {
+	text-align: left;
+	padding: 10px 12px;
+	white-space: nowrap;
+}
+
+th {
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--muted);
+	border-bottom: 2px solid var(--border);
+	background: #fafbfe;
+}
+
+tbody tr {
+	border-bottom: 1px solid var(--border);
+	transition: background .12s;
+}
+
+	tbody tr:hover {
+		background: #f7f9fd;
+	}
+
+td.num {
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+td.date {
+	color: var(--muted);
+	font-size: 13px;
+	white-space: nowrap;
+}
+
+td.comment {
+	color: var(--muted);
+	white-space: normal;
+	max-width: 260px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.empty {
+	text-align: center;
+	color: var(--muted);
+	padding: 28px 12px;
+}
+
+.income {
+	color: var(--income);
+	font-weight: 600;
+}
+
+.expense {
+	color: var(--expense);
+	font-weight: 600;
+}
+
+.pill {
+	display: inline-block;
+	padding: 3px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.pill-income {
+	background: var(--income-soft);
+	color: var(--income);
+}
+
+.pill-expense {
+	background: var(--expense-soft);
+	color: var(--expense);
+}
+
+/* итоги */
+.summary {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 12px;
+}
+
+.summary-item {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 14px 16px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	box-shadow: var(--shadow);
+}
+
+.summary-label {
+	font-size: 12px;
+	color: var(--muted);
+	text-transform: uppercase;
+	letter-spacing: .04em;
+}
+
+.summary-value {
+	font-size: 19px;
+	font-weight: 700;
+	letter-spacing: -.2px;
+}
+
+.summary-item.income .summary-value {
+	color: var(--income);
+}
+
+.summary-item.expense .summary-value {
+	color: var(--expense);
+}
+
+.summary-item.balance .summary-value {
+	color: #111;
+	font-weight: 700;
+}
+
+@media (max-width: 640px) {
+	.summary {
+		grid-template-columns: 1fr;
+	}
+
+	.filter-row label input {
+		width: 100%;
+	}
+}

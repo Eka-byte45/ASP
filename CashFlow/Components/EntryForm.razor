@@ -5,27 +5,37 @@
 @inject IDbContextFactory<CashFlowContext> DbFactory
 @inject NavigationManager Nav
 
-<div>
-    <span>Тип</span>
-    <label><input type="radio" name="opType" value="2" 
-                checked="@(opType == 2)" @onchange="@(async _ => await ChangeType(2))"/> Доход</label>
-    <label><input type="radio" name="opType" value="1"
-                checked="@(opType == 1)" @onchange="@(async _ => await ChangeType(1))"/> Расход</label>
-    <div>
-        <span>Сумма</span>
-        <label><input type="number" @bind="amount" placeholder="0 p" step="100" min="0.01" /></label>
+<div class="entry-form">
+    <div class="entry-head">
+            <span class="entry-head-label">Тип</span>
+        <label class="radio">
+            <input type="radio" name="opType" value="2"
+                   checked="@(opType == 2)" @onchange="@(async _ => await ChangeType(2))" /> Доход
+        </label>
+        <label class="radio">
+            <input type="radio" name="opType" value="1"
+                   checked="@(opType == 1)" @onchange="@(async _ => await ChangeType(1))" /> Расход
+        </label>
     </div>
-    <div>
-        <span>Категория</span>
-        <select @bind="categoryID">
-            <option value="">-Выберите категорию-</option>
-            @foreach(var c in categories)
-            {
+
+    <div class="field">
+        <span class="field-label">Сумма</span>
+        <label class="field-input"><input type="number" @bind="amount" placeholder="0 p" step="100" min="0.01" /></label>
+    </div>
+
+    <div class="field">
+        <span class="field-input category-row">Категория</span>
+        <div>
+            <select @bind="categoryID">
+                <option value="">-Выберите категорию-</option>
+                @foreach(var c in categories)
+                {
                 <option value="@c.category_id">@c.name_category</option>
-            }
-        </select>
+                }
+            </select>
+        </div>
        @*  <a href="#"@onclick:preventDefault @onclick="()=>showNewCat = true">+ новая категория</a> *@
-        <button type="button" @onclick="OpenCategories">Категории…</button>
+        <button type="button" class="ghost" @onclick="OpenCategories">Категории…</button>
 
         @if (showNewCat)
         {
