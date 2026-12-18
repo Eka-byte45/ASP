@@ -1,10 +1,10 @@
 ﻿/* ---------- EntryForm ---------- */
 .entry-form {
-	background: var(--surface);
-	border: 1px solid var(--border);
-	border-radius: var(--radius);
+	background: #fff;
+	border: 1px solid #e3e6ec;
+	border-radius: 10px;
 	padding: 16px;
-	box-shadow: var(--shadow);
+	box-shadow: 0 1px 3px rgba(17,24,39,.06);
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -20,7 +20,7 @@
 
 .entry-head-label {
 	font-size: 12px;
-	color: var(--muted);
+	color: black;
 	text-transform: uppercase;
 	letter-spacing: .05em;
 }
@@ -35,7 +35,7 @@
 
 .field-label {
 	font-size: 12px;
-	color: var(--muted);
+	color: black;
 	text-transform: uppercase;
 	letter-spacing: .04em;
 	padding-top: 7px; /* поднять подпись к полю по базовой линии */
@@ -46,21 +46,24 @@
 	display: flex;
 	flex-direction: column;
 	gap: 4px;
+	border: 1px solid #c8ccd6;
 }
 
 	.field-input input,
 	.field-input select,
 	.field-input textarea {
-		width: 100%; /* перекрывает width:100% из общих стилей — не ломает */
-		background: var(--surface);
+		width: 100%;
+		background: #fff;
+		border: 1px solid #c8ccd6;
+		border-radius: 6px;
+		padding: 6px 8px;
 	}
-
 	.field-input textarea {
 		resize: vertical;
 		min-height: 44px;
 		white-space: pre-wrap;
+		
 	}
-
 /* радиокнопки «Доход / Расход» */
 .radio {
 	display: inline-flex;
@@ -78,7 +81,7 @@
 	}
 
 	.radio input[type="radio"] {
-		accent-color: var(--accent);
+		accent-color: #2f6bff;
 		width: 16px;
 		height: 16px;
 		cursor: pointer;
@@ -93,12 +96,17 @@
 }
 
 	.category-row select {
-		flex: 1 1 200px;
+		flex: 0 0 auto;
 		width: auto;
 	}
 
 	.category-row button.ghost {
 		flex: 0 0 auto;
+		border: 1px solid #c8ccd6;
+		border-radius: 6px;
+		padding: 6px 10px;
+		background: #fff;
+		
 	}
 
 /* кнопки внизу */
@@ -116,19 +124,23 @@
 	.entry-actions button.ghost {
 		background: transparent;
 		border-color: transparent;
-		color: var(--muted);
+		color: black;
+		font-weight: 600;
 	}
 
 		.entry-actions button.ghost:hover {
 			background: #f1f3f9;
-			color: var(--text);
+			color: #111;
 		}
-
+		.entry-actions button.primary:hover {
+			background: #f1f3f9;
+			color: #111;
+		}
 /* ошибка — общий класс с модалкой */
 .error {
-	color: var(--danger);
+	color: #dc2626;
 	font-size: 12px;
-	background: var(--expense-soft);
+	background: #fdeaea;
 	border-radius: 8px;
 	padding: 8px 10px;
 	margin: 0;

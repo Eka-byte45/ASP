@@ -1,145 +1,150 @@
-﻿
-@rendermode InteractiveServer
+﻿@rendermode InteractiveServer
 @using Microsoft.EntityFrameworkCore
 @using CashFlow.Components.Models
 @inject IDbContextFactory<CashFlowContext> DbFactory
 @inject NavigationManager Nav
 
 <div class="entry-form">
-    <div class="entry-head">
-            <span class="entry-head-label">Тип</span>
-        <label class="radio">
-            <input type="radio" name="opType" value="2"
-                   checked="@(opType == 2)" @onchange="@(async _ => await ChangeType(2))" /> Доход
-        </label>
-        <label class="radio">
-            <input type="radio" name="opType" value="1"
-                   checked="@(opType == 1)" @onchange="@(async _ => await ChangeType(1))" /> Расход
-        </label>
-    </div>
+	<div class="entry-head">
+		<span class="entry-head-label">Тип</span>
+		<label class="radio">
+			<input type="radio" name="opType" value="2"
+				   checked="@(opType == 2)" @onchange="@(async _ => await ChangeType(2))" /> Доход
+		</label>
+		<label class="radio">
+			<input type="radio" name="opType" value="1"
+				   checked="@(opType == 1)" @onchange="@(async _ => await ChangeType(1))" /> Расход
+		</label>
+	</div>
 
-    <div class="field">
-        <span class="field-label">Сумма</span>
-        <label class="field-input"><input type="number" @bind="amount" placeholder="0 p" step="100" min="0.01" /></label>
-    </div>
+	<div class="field">
+		<span class="field-label">Сумма</span>
+		<label class="field-input"><input type="number" @bind="amount" placeholder="0 p" step="100" min="0.01" /></label>
+	</div>
 
-    <div class="field">
-        <span class="field-input category-row">Категория</span>
-        <div>
-            <select @bind="categoryID">
-                <option value="">-Выберите категорию-</option>
-                @foreach(var c in categories)
-                {
-                <option value="@c.category_id">@c.name_category</option>
-                }
-            </select>
-        </div>
-       @*  <a href="#"@onclick:preventDefault @onclick="()=>showNewCat = true">+ новая категория</a> *@
-        <button type="button" class="ghost" @onclick="OpenCategories">Категории…</button>
+	<div class="field">
+		<span class="field-label">Категория</span>
+		<div class="field-input category-row">
+			<select @bind="categoryID">
+				<option value="">---Выберите категорию---</option>
+				@foreach (var c in categories)
+				{
+					<option value="@c.category_id">@c.name_category</option>
+				}
+			</select>
+			<button type="button" class="ghost" @onclick="OpenCategories">Добавить категорию</button>
+		</div>
+			
+	</div>
+	@*  <a href="#"@onclick:preventDefault @onclick="()=>showNewCat = true">+ новая категория</a> *@
 
-        @if (showNewCat)
-        {
-            <CategoryEditor InitialType="opType" OnClosed="CategoriesClosed" />
-        }
-        <div>
-            <span>Дата</span>
-            <input type="date" @bind="date" />
-        </div>
+	@if (showNewCat)
+	{
+		<CategoryEditor InitialType="opType" OnClosed="CategoriesClosed" />
+	}
+	<div class="field">
+		<span class="field-label">Дата</span>
+		<label class="field-input"><input type="date" @bind="date" /></label>
+	</div>
 
-        <div>
-            <span>Комментарий</span>
-            <textarea @bind="comment" placeholder="например:шторы в прихожую" rows="2"></textarea>
-        </div>
-        @if(error!=null)
-        {
-            <p style="color:red">@error</p>
-        }
-    </div>
+	<div class="field">
+		<span class="field-label">Комментарий</span>
+		<textarea class="field-input" @bind="comment" placeholder="например:шторы в прихожую" rows="2"></textarea>
+	</div>
+	@if (error != null)
+	{
+		<p style="color:red">@error</p>
+	}
+
+	<div class="entry-actions">
+		<button class="primary" @onclick="Save">Сохранить</button>
+		@if (!Standalone)
+		{
+			<button type="button" class="ghost" @onclick="Reset">Отмена</button>
+		}
+	</div>
+
 </div>
 
-<button @onclick="Save">Сохранить</button>
-@if (!Standalone)
-{
-    <button @onclick="Reset">Отмена</button>
-}
+
 @code {
-    [Parameter] public byte InitialType { get; set; } = 2;
-    [Parameter] public bool Standalone { get; set; } = true;
-    [Parameter] public EventCallback OnSaved { get; set; }
+	[Parameter] public byte InitialType { get; set; } = 2;
+	[Parameter] public bool Standalone { get; set; } = true;
+	[Parameter] public EventCallback OnSaved { get; set; }
 
-    private byte opType;
-    private decimal amount;
-    private int? categoryID;
-    private bool showNewCat;
-    private List<Category> categories = new();
-    private DateTime date = DateTime.Today;
-    private string comment = "";
-    private string? error;
+	private byte opType;
+	private decimal amount;
+	private int? categoryID;
+	private bool showNewCat;
+	private List<Category> categories = new();
+	private DateTime date = DateTime.Today;
+	private string comment = "";
+	private string? error;
 
-    protected override async Task OnInitializedAsync()
-    {
-        opType = InitialType is 1 or 2 ? (byte)InitialType :  (byte)2;
-        await LoadCategories();
-    }
+	protected override async Task OnInitializedAsync()
+	{
+		opType = InitialType is 1 or 2 ? (byte)InitialType : (byte)2;
+		await LoadCategories();
+	}
 
-    private async Task ChangeType(byte t)
-    {
-        if (opType == t) return;
-        opType = t;
-        categoryID = null;
-        await LoadCategories();
-    }
-    private async Task LoadCategories()
-    {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        categories = await db.Categories
-            .Where(c => c.user_id == 1 && c.type == opType)
-            .OrderBy(c => c.name_category)
-            .ToListAsync();
-    }
-    private async Task Save()
-    {
-        error = null;
-        if(amount <=0){ error = "Укажие сумму больше нуля"; return; }
-        if(categoryID is null){ error = "Выберите категорию"; return; }
-        await using var db = await DbFactory.CreateDbContextAsync();
-       db.Transactions.Add(new Transaction
-            {
-                user_id = 1,
-                account_id = 1,
-                category_id = categoryID,
-                type = opType,
-                amount = amount,
-                occurred_at = date,
-                comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim()
-            });
-        await db.SaveChangesAsync();
-        if (Standalone)
-        {
-            Nav.NavigateTo("/main");
-            return;
-        }
-        await OnSaved.InvokeAsync();
-        Reset();
-    }
-    private void Reset()
-    {
-        amount = 0;
-        categoryID = null;
-        comment = "";
-        date = DateTime.Today;
-        error = null;
-    }
+	private async Task ChangeType(byte t)
+	{
+		if (opType == t) return;
+		opType = t;
+		categoryID = null;
+		await LoadCategories();
+	}
+	private async Task LoadCategories()
+	{
+		await using var db = await DbFactory.CreateDbContextAsync();
+		categories = await db.Categories
+			.Where(c => c.user_id == 1 && c.type == opType)
+			.OrderBy(c => c.name_category)
+			.ToListAsync();
+	}
+	private async Task Save()
+	{
+		error = null;
+		if (amount <= 0) { error = "Укажие сумму больше нуля"; return; }
+		if (categoryID is null) { error = "Выберите категорию"; return; }
+		await using var db = await DbFactory.CreateDbContextAsync();
+		db.Transactions.Add(new Transaction
+		{
+			user_id = 1,
+			account_id = 1,
+			category_id = categoryID,
+			type = opType,
+			amount = amount,
+			occurred_at = date,
+			comment = string.IsNullOrWhiteSpace(comment) ? null : comment.Trim()
+		});
+		await db.SaveChangesAsync();
+		if (Standalone)
+		{
+			Nav.NavigateTo("/main");
+			return;
+		}
+		await OnSaved.InvokeAsync();
+		Reset();
+	}
+	private void Reset()
+	{
+		amount = 0;
+		categoryID = null;
+		comment = "";
+		date = DateTime.Today;
+		error = null;
+	}
 
-    private async Task OpenCategories() => showNewCat = true;
+	private async Task OpenCategories() => showNewCat = true;
 
-    private async Task CategoriesClosed()
-    {
-        showNewCat = false;
-        await LoadCategories();
-        if (categoryID is not null && categories.All(c => c.category_id != categoryID))
-        {
-            categoryID = null;
-        }
-    }
+	private async Task CategoriesClosed()
+	{
+		showNewCat = false;
+		await LoadCategories();
+		if (categoryID is not null && categories.All(c => c.category_id != categoryID))
+		{
+			categoryID = null;
+		}
+	}
 }
